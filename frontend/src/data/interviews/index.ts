@@ -3,6 +3,7 @@ import unityPhysicsJson from './unity-physics-2026-04.json';
 import unityOptimizationJson from './unity-optimization-2026-04.json';
 import csharpAdvancedJson from './csharp-advanced-2026-04.json';
 import unityRenderingJson from './unity-rendering-2026-04.json';
+import unitySystemJson from './unity-system-2026-04.json';
 
 // JSON imports widen literal types to `string`.
 // This validator catches invalid enum values at startup rather than silently at runtime.
@@ -30,6 +31,7 @@ export const interviews: InterviewSession[] = [
   toSession(unityPhysicsJson as Record<string, unknown>),
   toSession(csharpAdvancedJson as Record<string, unknown>),
   toSession(unityRenderingJson as Record<string, unknown>),
+  toSession(unitySystemJson as Record<string, unknown>),
 ];
 
 export function getInterview(id: string): InterviewSession | undefined {

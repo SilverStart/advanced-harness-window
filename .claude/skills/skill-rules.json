@@ -945,6 +945,34 @@
             }
         }
     },
+    "add-interview-session": {
+        "type": "domain",
+        "enforcement": "suggest",
+        "priority": "high",
+        "description": "모의면접 마크다운 파일을 프론트엔드 인터뷰 JSON 데이터로 변환하고 index.ts/meta.ts에 등록",
+        "promptTriggers": {
+            "keywords": [
+                "모의면접",
+                "면접 추가",
+                "면접 데이터",
+                "인터뷰 추가",
+                "question.md",
+                "questions/",
+                "interview session",
+                "면접 파일"
+            ],
+            "intentPatterns": [
+                "(추가|등록|변환).*?(면접|interview|question)",
+                "question\\d*\\.md",
+                "(면접|interview).*(json|data|데이터)"
+            ]
+        },
+        "fileTriggers": {
+            "pathPatterns": [
+                "questions/*.md"
+            ]
+        }
+    },
     "portfolio-seo": {
         "type": "domain",
         "enforcement": "suggest",

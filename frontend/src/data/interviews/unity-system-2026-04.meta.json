@@ -1,0 +1,10 @@
+{
+  "id": "unity-system-2026-04",
+  "title": "Unity 시스템 및 실무 활용 면접",
+  "aiModel": "claude",
+  "topic": "시스템 실무",
+  "difficulty": "mid",
+  "date": "2026-04-05",
+  "tags": ["Unity", "C#", "MonoBehaviour", "Object Pooling", "ScriptableObject", "FixedUpdate", "Tunneling"],
+  "messageCount": 13
+}
