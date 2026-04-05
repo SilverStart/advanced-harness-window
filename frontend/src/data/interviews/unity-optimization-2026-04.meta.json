@@ -1,0 +1,10 @@
+{
+  "id": "unity-optimization-2026-04",
+  "title": "Unity 최적화 & 성능 심화 면접",
+  "aiModel": "claude",
+  "topic": "최적화",
+  "difficulty": "mid",
+  "date": "2026-04-02",
+  "tags": ["Unity", "C#", "최적화", "드로우콜", "배칭", "UGUI", "물리엔진", "프로파일러", "오브젝트풀링", "이벤트"],
+  "messageCount": 30
+}

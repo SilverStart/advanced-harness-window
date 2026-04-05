@@ -1,0 +1,132 @@
+{
+  "id": "unity-optimization-2026-04",
+  "title": "Unity 최적화 & 성능 심화 면접",
+  "date": "2026-04-02",
+  "aiModel": "claude",
+  "topic": "최적화",
+  "difficulty": "mid",
+  "messageCount": 30,
+  "tags": ["Unity", "C#", "최적화", "드로우콜", "배칭", "UGUI", "물리엔진", "프로파일러", "오브젝트풀링", "이벤트"],
+  "messages": [
+    {
+      "role": "interviewer",
+      "content": "## Q1. 드로우 콜과 배칭 (Draw Call & Batching)\n\n드로우 콜(Draw Call)이란 무엇이며, 정적 배칭과 동적 배칭에 대해 설명해 주세요."
+    },
+    {
+      "role": "interviewee",
+      "content": "이 질문은 잘 모르겠습니다. 모범적인 답변을 알려주세요."
+    },
+    {
+      "role": "interviewer",
+      "content": "드로우 콜은 CPU가 GPU에게 \"이 화면(오브젝트)을 그려라!\"라고 내리는 명령입니다. 이 명령이 너무 많으면 CPU 병목으로 프레임이 떨어집니다. 이를 해결하기 위해 여러 명령을 하나로 묶는 것이 배칭(Batching)입니다.\n\n- **정적 배칭(Static Batching)**: 변하지 않는 배경 오브젝트 메쉬를 하나로 구워버립니다. (메모리는 증가하지만 드로우 콜은 1로 감소)\n- **동적 배칭(Dynamic Batching)**: 엔진이 매 프레임 묶어주지만 연산 오버헤드가 커서 폴리곤이 많은 3D 몬스터에는 쓰기 힘듭니다.\n- **GPU 인스턴싱**: 수많은 동적 몬스터를 그릴 때는 동일한 메쉬와 머티리얼을 묶어 그리는 GPU 인스턴싱을 사용해야 합니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q2. UGUI 캔버스 최적화\n\n모바일 게임 프레임 저하의 주범인 UGUI 캔버스(Canvas) 최적화와 캔버스 분리 기준에 대해 설명해 주세요."
+    },
+    {
+      "role": "interviewee",
+      "content": "얘도 모르겠습니다. 캔버스 동작 원리에 대해서 자세한 설명 부탁합니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "유니티 캔버스는 내부 요소가 1개만 변해도(Dirty 마킹) 캔버스 전체의 메쉬를 다시 계산(Canvas Rebuild)하는 특징이 있습니다.\n\n따라서 변하지 않는 '정적 UI(배경, 조이스틱)'와 쉴 새 없이 변하는 '동적 UI(체력바, 데미지 텍스트)'를 분리해야 합니다. 최상단 캔버스를 여러 개 만들기보다는, 동적 UI 그룹에 하위 캔버스(Sub-Canvas)를 달아 리빌드 영역을 격리하는 것이 관리와 성능 측면에서 유리합니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q3. UI Raycast Target 해제\n\nUI 이미지(Image)나 텍스트(Text) 컴포넌트에 있는 `Raycast Target` 체크박스를, 클릭할 필요가 없는 단순 장식용 UI에서는 반드시 해제해야 하는 이유는 무엇인가요?"
+    },
+    {
+      "role": "interviewee",
+      "content": "모범 답변을 알려주세요."
+    },
+    {
+      "role": "interviewer",
+      "content": "유니티에서 화면 터치 이벤트가 발생할 때, `Raycast Target` 옵션이 켜져 있는 모든 UI 요소를 순회하며 충돌 검사(O(N) 연산)를 수행합니다. 실제 상호작용이 없는 배경 이미지나 버튼 안의 단순 텍스트 등은 이 옵션을 해제하여 불필요한 CPU 연산을 막아야 최적화가 이루어집니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q4. 코드로 머티리얼 접근 시 `.material` vs `.sharedMaterial`\n\n코드로 오브젝트의 머티리얼(Material) 색상을 변경할 때, `.material`에 접근하는 것과 `.sharedMaterial`에 접근하는 것의 차이는 무엇인가요? (메모리와 드로우 콜 관점)"
+    },
+    {
+      "role": "interviewee",
+      "content": "모범 답변 부탁합니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "- **`.material`**: 힙 메모리에 '새로운 복사본'을 생성합니다. 명시적으로 파괴(`Destroy`)하지 않으면 메모리 누수가 발생하며, 고유한 머티리얼이 되어 배칭(인스턴싱)이 깨져 드로우 콜이 증가합니다.\n- **`.sharedMaterial`**: 원본 에셋을 참조하므로 배칭이 유지되지만, 동일 머티리얼을 쓰는 모든 오브젝트와 에디터 원본 파일까지 같이 변경되는 부작용이 있습니다.\n- **해결책**: 개별 오브젝트 색상만 가볍게 바꾸면서 인스턴싱을 유지하려면 `MaterialPropertyBlock`을 사용해야 합니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q5. Time.deltaTime과 엔진 생명주기\n\n이동 로직을 작성할 때 `Time.deltaTime`을 곱해주는 이유는 무엇인가요? 더불어 물리 연산 시 `FixedUpdate`를 사용하는 이유와 엔진 렌더링 순서에 대해 설명해 주세요."
+    },
+    {
+      "role": "interviewee",
+      "content": "이 부분은 잘 모르니 모범 답변을 부탁합니다.\n\n(꼬리질문) FixedUpdate 문은 왜 사용하나요? Rigidbody 관련으로만 사용하나요? 물리 엔진 계산이 끝나고 화면에 그릴 땐 Update에서 그리나요? 물리 연산이 50Hz 고정이라면 144Hz 고주사율 모니터 유저는 끊김을 느끼지 않을까요?"
+    },
+    {
+      "role": "interviewer",
+      "content": "- **Time.deltaTime**: 기기별 프레임(Hz) 성능 차이에 상관없이 '1초당 이동 거리'를 동일하게 보장(프레임 독립성)하기 위해 곱해줍니다.\n- **FixedUpdate의 목적**: 기기 랙과 무관하게 무조건 고정된 시간마다 칼같이 호출됩니다. 물리 엔진(PhysX) 시뮬레이션의 일관성을 유지하거나(터널링 방지 등), 멀티플레이 네트워크 틱 동기화처럼 결정론적 결과가 필요할 때 사용합니다.\n- **엔진 실행 순서**: `FixedUpdate`(내부 물리 연산 확정) → `Update`(입력 및 로직) → `LateUpdate`(카메라 추적 등) → 렌더링(화면 출력) 순서로 진행됩니다. 카메라는 지터링 방지를 위해 무조건 LateUpdate에 넣어야 합니다.\n- **물리 지터링(144Hz 문제) 해결**: 모니터 주사율이 더 높아 끊겨 보이는 현상은 Rigidbody의 `Interpolate`(보간) 옵션을 켜서 해결합니다. 엔진이 이전 물리 프레임과 현재 물리 프레임 사이의 위치를 예측하여 부드럽게 렌더링해 줍니다. (카메라가 쫓는 플레이어 캐릭터에 적용)"
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q6. 애니메이터 블렌드 트리 (Blend Tree)\n\n애니메이터 시스템에서 블렌드 트리(Blend Tree)란 무엇이며, 어떤 상황에 주로 사용하나요?"
+    },
+    {
+      "role": "interviewee",
+      "content": "모범 답안 부탁합니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "블렌드 트리는 이동 속도(float) 같은 특정 파라미터 값에 따라 여러 애니메이션 클립의 뼈대를 실시간으로 부드럽게 섞어주는(Blending) 기능입니다.\n\n대기-걷기-달리기를 전환할 때 수많은 화살표(Transition) 거미줄을 만들지 않아도 되며, 2D 블렌드 트리(X, Y축 속도)를 활용하면 탑다운 방향 전환 시 대각선 이동 모션을 자연스럽게 연출할 수 있습니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q7. NullReferenceException 디버깅 스텝\n\n`NullReferenceException` 에러는 주로 어떤 상황에서 발생하나요? 로봇이 스폰될 때 이 에러가 쏟아진다면, 원인을 찾고 해결하기 위해 어떤 과정을 거치겠습니까?"
+    },
+    {
+      "role": "interviewee",
+      "content": "시작하자마자 수많은 에러가 터졌다면, 해당 로봇의 Awake() 함수 같은 곳에서 자신의 컴포넌트를 GetComponent()를 통해 갖고 올 때 해당 컴포넌트가 빠져있어서 제대로 초기화가 되지 않아서 에러가 터질 확률이 가장 높을 것으로 생각됩니다. 실제 디버깅을 한다면 콘솔 로그의 에러를 확인하여 어느 파일에서 발생했는지를 확인하고 콜스택 해당 위치를 찾아서 고치려 할 것 같습니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "정확합니다! 프리팹 컴포넌트 누락이나 인스펙터 참조 비어있음이 가장 흔한 원인이며, 콘솔 창의 '콜 스택(Call Stack)'을 통해 발생 스크립트 라인을 추적하는 접근이 실무적이고 훌륭합니다.\n\n예방 차원에서 `[RequireComponent]` 어트리뷰트를 사용하거나, 성능 최적화를 고려한 방어 코드로 `TryGetComponent`를 활용한다고 덧붙이면 더욱 완벽합니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q8. 유니티 프로파일러(Profiler) 프레임 드랍 분석\n\n프로파일러 CPU Usage 창에서 스파이크(랙)가 발생했을 때, 가장 중점적으로 확인해야 할 주요 지표(항목) 3가지는 무엇인가요?"
+    },
+    {
+      "role": "interviewee",
+      "content": "이 부분은 실제로 디버깅해본 적이 없어서 아예 모르겠습니다. 모범 답변 부탁합니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "1. **`GC.Collect` (GC Alloc)**: 임시 객체(가비지) 생성 과다로 메모리를 청소하느라 발생하는 병목입니다. (문자열 연산, LINQ 주의)\n2. **`Camera.Render` (Gfx.WaitForPresent)**: 드로우 콜 과부하나 캔버스 리빌드(Canvas Rebuild)가 심할 때 수치가 치솟습니다.\n3. **`Physics.Processing` (FixedUpdate)**: 몬스터가 너무 많아 충돌(Collision) 검사나 무거운 레이캐스트 연산이 집중될 때 발생합니다.\n\n> 팁: 정확한 병목 추적을 위해서는 반드시 타겟 기기에 빌드(Development Build)하여 프로파일링을 해야 합니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q9. 오브젝트 풀링(Object Pooling) 상태 초기화 버그\n\n오브젝트 풀링 사용 시 방금 스폰된 적이 1대 맞고 죽거나, 이전 총알 궤적(Trail)이 지저분하게 남는 버그의 원인과 해결책은 무엇인가요?"
+    },
+    {
+      "role": "interviewee",
+      "content": "보통 오브젝트 풀링을 쓸 때는 객체를 쓰기 전에 이전에 남아 있던 데이터를 지워 주는 초기화 작업을 무조건 진행해야 합니다. 그 작업을 빼먹었을 경우 이전 데이터를 사용하는 순간 예상치 못한 버그가 생길 수 있습니다. 지금 생기는 이 버그 같은 경우도 방금 얘기한 것처럼 초기화를 아예 진행하지 않아서 생긴 버그로 보입니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "실무 경험이 돋보이는 완벽한 정답입니다! 객체를 비활성화했다가 다시 활성화하여 사용할 때 '상태 초기화(State Reset)'를 누락했기 때문입니다.\n\n해결하려면 스크립트의 `OnEnable()` 함수나 전용 초기화 메서드(`Init()`)를 통해 이전 체력을 덮어씌우고, `Rigidbody.velocity` 초기화, `TrailRenderer.Clear()` 등을 명시적으로 호출해 주어야 합니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q10. 이벤트(Event) / 대리자(Delegate) 메모리 누수\n\nUI 창에서 이벤트(`+=`)를 구독한 후 씬을 재시작하다 보면 파괴된 객체 때문에 메모리 누수(Memory Leak)와 `MissingReferenceException` 에러가 발생합니다. 그 원인과 방지 작업은 무엇인가요?"
+    },
+    {
+      "role": "interviewee",
+      "content": "보통 C#에 이벤트를 사용할 때는 유니티의 라이프 사이클 페어(OnEnable-OnDisable, Awake-OnDestroy)에서 같이 정리를 해 주는 게 기본입니다. 실무 관점으로 봤을 때 이벤트를 듣고 있는 쪽의 수명이 더 짧을 경우에는 큰 지장은 없지만, 이벤트를 듣는 쪽의 수명이 이벤트를 등록하는 쪽보다 더 길 경우에는 이미 파괴된 객체에 대한 리스너를 들고 있게 되므로 문제가 생길 수 있습니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "라이프사이클을 짝지어 해제한다는 기본기는 아주 좋습니다! 다만 실무 관점에서 객체 수명 관계는 반대로 교정할 필요가 있습니다.\n\n이벤트 구독(`+=`)은 **이벤트를 '발생시키는 쪽(Publisher, 예: Player)'이 '듣는 쪽(Listener, 예: UI)'의 주소를 참조하는 행위**입니다. 따라서 이벤트를 듣는 쪽(UI)이 먼저 파괴되었는데 구독을 해제(`-=`)하지 않으면, 수명이 긴 발행자(Player)가 여전히 UI를 쥐고 있어 GC가 UI를 메모리에서 해제하지 못하는 '메모리 누수'가 발생합니다.\n\n이를 방지하기 위해 반드시 `OnDisable`이나 `OnDestroy`에서 명시적으로 구독 해제(`-=`)를 작성하여 참조를 끊어주어야 합니다."
+    }
+  ]
+}

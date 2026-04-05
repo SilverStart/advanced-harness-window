@@ -945,6 +945,46 @@
             }
         }
     },
+    "portfolio-seo": {
+        "type": "domain",
+        "enforcement": "suggest",
+        "priority": "medium",
+        "description": "SEO optimization for Next.js portfolio sites — metadata, OG images, JSON-LD, sitemap, robots.txt",
+        "promptTriggers": {
+            "keywords": [
+                "SEO",
+                "seo",
+                "메타태그",
+                "OG 이미지",
+                "og image",
+                "open graph",
+                "sitemap",
+                "robots.txt",
+                "검색엔진",
+                "검색엔진 최적화",
+                "JSON-LD",
+                "structured data",
+                "구조화된 데이터",
+                "twitter card",
+                "generateMetadata",
+                "hreflang",
+                "포트폴리오 SEO"
+            ],
+            "intentPatterns": [
+                "(add|set|configure|implement).*?(seo|metadata|og|sitemap)",
+                "검색.*?(최적화|노출|순위)",
+                "(meta|og|twitter).*?(tag|image|card)"
+            ]
+        },
+        "fileTriggers": {
+            "pathPatterns": [
+                "frontend/src/app/**/page.tsx",
+                "frontend/src/app/sitemap.ts",
+                "frontend/src/app/robots.ts",
+                "frontend/src/app/api/og/**"
+            ]
+        }
+    },
     "notes": {
         "enforcement_types": {
             "suggest": "Skill suggestion appears but doesn't block execution",

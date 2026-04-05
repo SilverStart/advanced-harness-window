@@ -1,0 +1,10 @@
+{
+  "id": "unity-rendering-2026-04",
+  "title": "Unity 렌더링 및 UI 최적화 면접",
+  "aiModel": "claude",
+  "topic": "렌더링 최적화",
+  "difficulty": "mid",
+  "date": "2026-04-04",
+  "tags": ["Unity", "C#", "Rendering", "DrawCall", "GPU Instancing", "SRP Batcher", "Canvas", "Overdraw", "URP"],
+  "messageCount": 8
+}

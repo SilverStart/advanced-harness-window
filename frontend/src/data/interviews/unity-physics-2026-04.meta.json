@@ -1,0 +1,10 @@
+{
+  "id": "unity-physics-2026-04",
+  "title": "Unity 물리엔진 심화 면접",
+  "aiModel": "claude",
+  "topic": "물리엔진",
+  "difficulty": "mid",
+  "date": "2026-04-01",
+  "tags": ["Unity", "C#", "Physics", "Rigidbody", "Collider"],
+  "messageCount": 8
+}

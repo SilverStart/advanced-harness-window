@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npx playwright:*)",
+      "Bash(node:*)",
+      "Bash(python thumbnail.py /mnt/d/workspace/advanced-harness-window/workspace/rtmc-pptx/RevengeToMegaCop.pptx /mnt/d/workspace/advanced-harness-window/workspace/rtmc-pptx/thumbnails --cols 4)",
+      "Bash(python3 thumbnail.py /mnt/d/workspace/advanced-harness-window/workspace/rtmc-pptx/RevengeToMegaCop.pptx /mnt/d/workspace/advanced-harness-window/workspace/rtmc-pptx/thumbnails --cols 4)",
+      "Bash(python3 .claude/skills/pptx/scripts/thumbnail.py workspace/rtmc-pptx/RevengeToMegaCop.pptx workspace/rtmc-pptx/thumbnails --cols 4)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "playwright",
+    "remotion-documentation",
+    "elevenlabs",
+    "replicate"
+  ]
+}

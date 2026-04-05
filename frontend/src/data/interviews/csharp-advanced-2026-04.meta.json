@@ -1,0 +1,10 @@
+{
+  "id": "csharp-advanced-2026-04",
+  "title": "C# 심화 및 자료구조 면접",
+  "aiModel": "claude",
+  "topic": "C# 심화",
+  "difficulty": "mid",
+  "date": "2026-04-03",
+  "tags": ["Unity", "C#", "struct", "Dictionary", "IEnumerator", "Boxing", "GC", "자료구조"],
+  "messageCount": 13
+}
