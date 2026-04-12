@@ -12,6 +12,12 @@ import unityPhysicsMeta from './unity-physics-2026-04.meta.json';
 import csharpAdvancedMeta from './csharp-advanced-2026-04.meta.json';
 import unityRenderingMeta from './unity-rendering-2026-04.meta.json';
 import unitySystemMeta from './unity-system-2026-04.meta.json';
+import unityDebuggingMeta from './unity-debugging-2026-04.meta.json';
+import csharpDelegateAsyncMeta from './csharp-delegate-async-2026-04.meta.json';
+import unityRenderingUiMeta from './unity-rendering-ui-2026-04.meta.json';
+import unityPracticalMeta from './unity-practical-2026-04.meta.json';
+import unityDebuggingAdvancedMeta from './unity-debugging-advanced-2026-04.meta.json';
+import csharpAbstractInterfaceMeta from './csharp-abstract-interface-2026-04.meta.json';
 
 export const interviewMetas: InterviewMeta[] = [
   unityOptimizationMeta as InterviewMeta,
@@ -19,6 +25,12 @@ export const interviewMetas: InterviewMeta[] = [
   csharpAdvancedMeta as InterviewMeta,
   unityRenderingMeta as InterviewMeta,
   unitySystemMeta as InterviewMeta,
+  unityDebuggingMeta as InterviewMeta,
+  csharpDelegateAsyncMeta as InterviewMeta,
+  unityRenderingUiMeta as InterviewMeta,
+  unityPracticalMeta as InterviewMeta,
+  unityDebuggingAdvancedMeta as InterviewMeta,
+  csharpAbstractInterfaceMeta as InterviewMeta,
 ];
 
 export function getInterviewMeta(id: string): InterviewMeta | undefined {

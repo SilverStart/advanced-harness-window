@@ -4,6 +4,12 @@ import unityOptimizationJson from './unity-optimization-2026-04.json';
 import csharpAdvancedJson from './csharp-advanced-2026-04.json';
 import unityRenderingJson from './unity-rendering-2026-04.json';
 import unitySystemJson from './unity-system-2026-04.json';
+import unityDebuggingJson from './unity-debugging-2026-04.json';
+import csharpDelegateAsyncJson from './csharp-delegate-async-2026-04.json';
+import unityRenderingUiJson from './unity-rendering-ui-2026-04.json';
+import unityPracticalJson from './unity-practical-2026-04.json';
+import unityDebuggingAdvancedJson from './unity-debugging-advanced-2026-04.json';
+import csharpAbstractInterfaceJson from './csharp-abstract-interface-2026-04.json';
 
 // JSON imports widen literal types to `string`.
 // This validator catches invalid enum values at startup rather than silently at runtime.
@@ -32,6 +38,12 @@ export const interviews: InterviewSession[] = [
   toSession(csharpAdvancedJson as Record<string, unknown>),
   toSession(unityRenderingJson as Record<string, unknown>),
   toSession(unitySystemJson as Record<string, unknown>),
+  toSession(unityDebuggingJson as Record<string, unknown>),
+  toSession(csharpDelegateAsyncJson as Record<string, unknown>),
+  toSession(unityRenderingUiJson as Record<string, unknown>),
+  toSession(unityPracticalJson as Record<string, unknown>),
+  toSession(unityDebuggingAdvancedJson as Record<string, unknown>),
+  toSession(csharpAbstractInterfaceJson as Record<string, unknown>),
 ];
 
 export function getInterview(id: string): InterviewSession | undefined {

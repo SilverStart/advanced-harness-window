@@ -1,0 +1,10 @@
+{
+  "id": "unity-debugging-advanced-2026-04",
+  "title": "디버깅 및 트러블슈팅 심화 면접",
+  "aiModel": "claude",
+  "topic": "디버깅 트러블슈팅",
+  "difficulty": "mid",
+  "date": "2026-04-10",
+  "tags": ["Unity", "C#", "Memory Profiler", "코루틴", "DontDestroyOnLoad", "Race Condition", "디버깅"],
+  "messageCount": 12
+}

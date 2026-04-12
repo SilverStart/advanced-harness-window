@@ -1,0 +1,60 @@
+{
+  "id": "unity-practical-2026-04",
+  "title": "유니티 시스템 및 실무 활용 면접 II",
+  "date": "2026-04-09",
+  "aiModel": "claude",
+  "topic": "실무 활용",
+  "difficulty": "mid",
+  "messageCount": 12,
+  "tags": ["Unity", "C#", "Addressables", "AssetBundle", "Coroutine", "InvokeRepeating", "PhysicsLayer", "CollisionMatrix", "SOLID"],
+  "messages": [
+    {
+      "role": "interviewer",
+      "content": "## Q1. Addressables(또는 AssetBundle)를 이용한 리소스 관리와 메모리 로딩/언로딩 전략\n\n게임 규모가 커지면 리소스 관리가 굉장히 중요해지는데요. 사이버펑크 뱀서류 게임이라면 몬스터 프리팹, 이펙트, UI 아이콘, 사운드 등 에셋이 상당히 많을 겁니다. Unity에서 리소스를 로드하는 방법으로 `Resources` 폴더, AssetBundle, 그리고 Addressables 이 세 가지가 있는데요. 각각의 동작 방식과 장단점을 설명해 주시고, 실무에서 어떤 기준으로 선택하는지, 그리고 메모리 로딩/언로딩 관점에서 주의할 점을 말씀해 주세요."
+    },
+    {
+      "role": "interviewee",
+      "content": "(직접 답변하지 않았습니다.)"
+    },
+    {
+      "role": "interviewer",
+      "content": "**모범 답안**: **Resources 폴더:** `Resources.Load(\"path\")`로 런타임에 에셋을 로드하는 가장 간단한 방식이다. 하지만 빌드 시 Resources 폴더 안의 모든 에셋이 무조건 빌드에 포함되며, 실제로 사용하지 않는 에셋도 포함되므로 빌드 크기가 불필요하게 커지고, 앱 시작 시 Resources 인덱싱 테이블을 메모리에 올려야 해서 초기 로딩 시간도 늘어난다. 프로토타입이나 소규모 프로젝트에서는 편리하지만, 중대형 프로젝트에서는 사용을 지양한다. Unity 공식 문서에서도 사용을 권장하지 않는다. **AssetBundle:** 에셋들을 개발자가 직접 묶음(Bundle) 단위로 패킹하고, 런타임에 필요할 때 로드/언로드하는 방식이다. 필요한 번들만 로드하므로 메모리 효율이 좋고, CDN 등에서 번들을 다운로드하면 앱 업데이트 없이 리소스 패치가 가능하다. 하지만 번들 간 의존성 관리, 버전 관리, 빌드 파이프라인을 개발자가 직접 구축해야 하는 부담이 크고, 의존성을 잘못 설정하면 에셋 중복 포함이나 로드 실패가 발생한다. **Addressables:** AssetBundle 위에 만들어진 고수준 래퍼 시스템이다. 에셋에 주소(address) 문자열이나 라벨을 붙이고 `Addressables.LoadAssetAsync<T>(\"address\")`로 로드한다. 내부적으로는 AssetBundle을 사용하지만, 의존성 관리, 중복 감지, 빌드/배포 파이프라인을 자동으로 처리해준다. 로컬 로드와 원격(CDN) 다운로드를 코드 변경 없이 설정만으로 전환할 수 있고, 그룹 단위로 에셋을 묶어 패킹 전략을 제어할 수 있다. **실무 선택 기준:** 현재 Unity의 표준 권장 방식은 Addressables이다. 신규 프로젝트라면 Addressables를 기본으로 가져가고, Resources 폴더는 앱 설정 같은 극소량 에셋에만 제한적으로 사용한다. **메모리 로딩/언로딩 주의점:** 첫째, 비동기 로드가 기본이다. `Addressables.LoadAssetAsync`는 비동기이므로 로딩 중 프레임 드랍이 없다. 반면 `Resources.Load`는 동기 호출이라 무거운 에셋을 로드하면 그 프레임이 멈춘다. 둘째, 참조 카운팅과 명시적 해제이다. Addressables는 내부적으로 참조 카운트를 관리하며, `LoadAssetAsync`로 로드한 에셋은 반드시 `Addressables.Release(handle)`로 해제해야 한다. 해제를 빠뜨리면 번들이 메모리에 계속 남아 메모리 릭이 발생한다. 셋째, 씬 전환 시 일괄 해제 전략이다. 씬 진입 시 필요한 에셋 그룹을 미리 로드(프리로드)하고, 씬 퇴장 시 일괄 Release하는 패턴이 가장 안정적이다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q2. Coroutine vs InvokeRepeating vs Update 타이머 — 상황별 선택 기준과 장단점\n\n게임에서 \"일정 시간 후에 무언가를 실행한다\"는 요구가 정말 자주 나옵니다. 예를 들어 3초마다 몬스터 웨이브 스폰, 피격 후 0.5초 무적, 아이템 자동 회수 타이머 같은 것들이요. 이걸 구현하는 방법으로 Coroutine, InvokeRepeating, 그리고 Update에서 직접 타이머를 관리하는 방식 세 가지가 있는데요. 각각의 장단점과 주의할 점을 설명하고, 상황별로 어떤 걸 선택하시겠는지 말씀해 주세요."
+    },
+    {
+      "role": "interviewee",
+      "content": "(직접 답변하지 않았습니다.)"
+    },
+    {
+      "role": "interviewer",
+      "content": "**모범 답안**: **Coroutine (`StartCoroutine` + `IEnumerator`):** `yield return new WaitForSeconds(t)`로 대기 후 실행하는 방식이다. 코드가 순차적으로 읽히기 때문에 흐름이 직관적이고, 복잡한 시퀀스(3초 대기 → 이펙트 재생 → 1초 대기 → 사라짐)를 표현하기 좋다. 하지만 `WaitForSeconds`를 매번 `new`로 생성하면 힙 할당이 발생하므로 캐싱해서 재사용해야 한다. 또한 GameObject가 비활성화되면 코루틴이 중단되고, `StopCoroutine`으로 명시적으로 정리하지 않으면 중복 실행 버그가 발생하기 쉽다. 적합한 상황은 일회성 또는 유한한 시퀀스, 예를 들어 피격 후 0.5초 무적 → 무적 해제 같은 연출이다. **InvokeRepeating:** `InvokeRepeating(\"MethodName\", delay, interval)`로 일정 간격 반복 호출하는 방식이다. 한 줄로 끝나서 매우 간편하지만, 메서드 이름을 문자열로 전달하기 때문에 오타 시 컴파일 에러가 나지 않고 런타임에 조용히 실패한다. 리팩토링 시 메서드 이름을 바꾸면 같이 깨지는 위험도 있다. 또한 interval을 런타임에 동적으로 변경할 수 없고, Time.timeScale의 영향을 받는다. 적합한 상황은 고정 간격으로 단순 반복하는 작업, 예를 들어 3초마다 몬스터 웨이브 스폰처럼 간격이 변하지 않는 경우이다. **Update 타이머 (직접 deltaTime 누적):** 가장 원시적이지만 가장 유연하다. interval을 런타임에 자유롭게 변경할 수 있고, 힙 할당이 전혀 없으며, 일시정지/재개 제어도 간단하다. 하지만 타이머가 여러 개 필요해지면 변수와 조건문이 난잡해지고 코드 가독성이 떨어진다. 적합한 상황은 매 프레임 세밀한 제어가 필요하거나 interval이 동적으로 바뀌는 경우이다.\n\n```csharp\nprivate float timer;\nvoid Update()\n{\n    timer += Time.deltaTime;\n    if (timer >= interval)\n    {\n        timer = 0f;\n        DoSomething();\n    }\n}\n```\n\n**실무 선택 기준 정리:** 간격이 고정이고 단순 반복이면 → InvokeRepeating. 순차적 연출이나 일회성 대기면 → Coroutine (WaitForSeconds 캐싱 필수). interval이 동적이거나 세밀한 제어가 필요하면 → Update 타이머. 성능이 극도로 중요한 대량 오브젝트(500마리 몬스터 각각의 타이머)면 → Update 타이머를 하나의 매니저에서 일괄 관리하는 것이 가장 효율적이다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q3. Physics Layer와 Collision Matrix 설계 — 아군/적/투사체 간 충돌 필터링 실무 설계\n\n지원자분 뱀서류 게임에는 아군 캐릭터, 적 몬스터, 플레이어 투사체, 적 투사체, 아이템 등 다양한 오브젝트가 동시에 존재할 텐데요. 이 오브젝트들 사이의 충돌을 전부 처리하면 성능이 심각해질 겁니다. Unity의 Physics Layer와 Collision Matrix를 이용해서 어떻게 불필요한 충돌 검사를 걸러내는지 설명해 주시고, 지원자분 게임에 맞게 레이어와 충돌 규칙을 직접 설계해 보세요."
+    },
+    {
+      "role": "interviewee",
+      "content": "(직접 답변하지 않았습니다.)"
+    },
+    {
+      "role": "interviewer",
+      "content": "**모범 답안**: **Physics Layer와 Collision Matrix란:** Unity에서는 모든 GameObject에 Layer(0~31번, 총 32개)를 지정할 수 있다. Edit → Project Settings → Physics에 있는 Layer Collision Matrix에서 어떤 레이어끼리 충돌 검사를 할지를 체크박스로 설정한다. 체크를 해제한 레이어 쌍은 물리 엔진이 아예 충돌 판정 자체를 건너뛰므로 Broadphase 단계에서 걸러져 CPU 비용이 크게 줄어든다. 핵심은 \"충돌했을 때 무시하는 것\"이 아니라 \"충돌 검사 자체를 안 한다\"는 점이다.\n\n**뱀서류 게임 레이어 설계 예시:**\n\n| Layer | 번호 | 용도 |\n|---|---|---|\n| Player | 8 | 플레이어 캐릭터 |\n| Enemy | 9 | 적 몬스터 |\n| PlayerProjectile | 10 | 플레이어가 발사한 투사체 |\n| EnemyProjectile | 11 | 적이 발사한 투사체 |\n| Item | 12 | 드랍 아이템, 경험치 젬 |\n| Environment | 13 | 벽, 장애물 |\n\n**Collision Matrix 설계:**\n\n| | Player | Enemy | PlayerProj | EnemyProj | Item | Environment |\n|---|---|---|---|---|---|---|\n| **Player** | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ |\n| **Enemy** | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ |\n| **PlayerProj** | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ |\n| **EnemyProj** | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |\n| **Item** | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |\n| **Environment** | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ |\n\n**설계 근거:** Enemy × Enemy를 해제한 이유가 가장 중요하다. 몬스터 500마리가 서로 충돌 검사를 하면 약 500×499/2 = 124,750개의 충돌 쌍이 매 물리 스텝마다 검사된다. 몬스터끼리는 겹쳐도 게임플레이에 영향이 없으므로 해제하는 것만으로 물리 부하가 극적으로 줄어든다. PlayerProjectile × Player 해제는 자기 투사체에 자기가 맞지 않도록 하기 위함이며, 레이어로 분리하면 코드에서 태그 체크를 할 필요가 없어 더 깔끔하다.\n\n**추가 실무 팁:** 레이어는 32개 제한이 있으므로 너무 세분화하지 않고 역할 단위로 묶는 것이 중요하다. 2D 게임이라면 Physics와 Physics2D의 Collision Matrix가 별도이므로 올바른 쪽에서 설정해야 한다. Trigger와 Collision 모두 이 Matrix의 영향을 받는다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q4. SOLID 원칙 중 게임 개발에서 가장 자주 위반되는 것과 실무 리팩토링 사례\n\n게임 코드가 커지면 설계 원칙이 중요해지는데요. SOLID 원칙에 대해 알고 계시나요? SOLID 중에서 게임 개발에서 가장 자주 위반되는 원칙이 무엇이라고 생각하시는지, 그리고 지원자분 게임에서 해당 원칙이 위반되기 쉬운 구체적인 상황과 리팩토링 방법을 말씀해 주세요."
+    },
+    {
+      "role": "interviewee",
+      "content": "S 단일 책임의 원칙, O 개방 폐쇄의 원칙, L 리스코프 치환 법칙, I 인터페이스 분리 원칙, D 의존성 역전의 원칙 다섯 가지 중 개인적으론 단일 책임의 원칙이 가장 자주 위반될 거라고 생각한다. 코드를 작성할 때 가장 기본이 되는 것이 하나의 클래스는 하나의 기능만 담당해야 한다는 규칙인데, 설계할 때나 신규 기능을 붙일 때에 미리 생각을 하여 클래스나 파일을 분리해서 작성하는 습관을 들이지 않는 이상 기존에 있던 클래스에 기능을 추가하는 것이 가장 쉽고 빠르기 때문에 어떤 설계 능력이 떨어져서라기보단 약간의 귀찮음에 져버리면 바로 위반되는 것이 단일 책임의 원칙이다."
+    },
+    {
+      "role": "interviewer",
+      "content": "**잘한 점**: SOLID 다섯 가지 원칙의 풀네임을 정확히 알고 있다. SRP(단일 책임 원칙)를 선택한 것은 매우 적절하며, \"기존 클래스에 기능을 추가하는 게 가장 쉽고 빠르기 때문\"이라는 현실적 원인 분석이 좋다.\n\n**아쉬운 점**:\n- **구체적인 상황을 물었는데 일반론에 머물렀다.** 본인 게임의 실제 클래스를 예시로 들었어야 한다. 예를 들어 \"PlayerController에 이동, 공격, 아이템 수집, UI 업데이트가 다 들어가는 상황\" 같은 구체적 사례가 있으면 훨씬 설득력이 있다.\n- **리팩토링 방법이 빠졌다.** 위반 원인만 설명하고 해결책이 없으면, 문제를 인식은 하지만 해결 능력은 부족하다는 인상을 줄 수 있다.\n\n**모범 답안**: 게임 개발에서 가장 자주 위반되는 SOLID 원칙은 SRP(단일 책임 원칙)이다. **구체적인 위반 사례 — 뱀서류 게임의 PlayerController:** 개발 초기에는 PlayerController에 이동 로직만 있었지만, 기능이 추가되면서 공격 처리, 피격/무적 판정, 경험치 수집, 레벨업 처리, HP 바 UI 업데이트, 사운드 재생까지 한 클래스에 들어가는 상황이 매우 흔하다. 이렇게 되면 \"이동 버그를 고치려고 PlayerController를 열었는데 2000줄이고 어디가 이동 코드인지 찾기 어렵다\", \"레벨업 로직을 수정했더니 이동이 깨졌다\" 같은 문제가 발생한다. **리팩토링 방법 — 컴포넌트 분리:** Unity는 이미 컴포넌트 기반 아키텍처이므로 SRP를 적용하기 좋은 구조이다. PlayerController를 역할별로 분리한다. `PlayerMovement` — 이동과 회전만 담당, `PlayerCombat` — 공격 발사, 쿨타임 관리, `PlayerHealth` — HP 관리, 피격, 무적 판정, `PlayerItemCollector` — 아이템/경험치 수집, `PlayerLevelSystem` — 경험치 누적, 레벨업 판정. 각 컴포넌트는 같은 GameObject에 붙어 있으므로 `GetComponent<T>()`나 이벤트(`Action`)로 통신한다. 예를 들어 `PlayerHealth`가 사망하면 `OnDeath` 이벤트를 발동하고, `PlayerMovement`가 구독하여 이동을 멈추는 식이다. **OCP(개방-폐쇄 원칙)도 자주 위반된다:** 뱀서류 게임에서 무기 종류를 추가할 때마다 `PlayerCombat` 안에 `if (weaponType == \"sword\") ... else if (weaponType == \"gun\") ...`이 계속 늘어나는 것이 전형적인 OCP 위반이다. 이를 해결하려면 `IWeapon` 인터페이스를 정의하고 `SwordWeapon`, `GunWeapon` 등이 이를 구현하게 하면, 새 무기를 추가할 때 기존 코드를 수정하지 않고 새 클래스만 만들면 된다. ScriptableObject와 조합하면 무기 데이터까지 에디터에서 설정할 수 있어 더 유연해진다."
+    }
+  ]
+}

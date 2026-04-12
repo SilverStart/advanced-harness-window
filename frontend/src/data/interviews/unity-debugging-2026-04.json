@@ -1,0 +1,64 @@
+{
+  "id": "unity-debugging-2026-04",
+  "title": "디버깅 및 트러블슈팅 면접",
+  "date": "2026-04-06",
+  "aiModel": "claude",
+  "topic": "디버깅 트러블슈팅",
+  "difficulty": "mid",
+  "messageCount": 13,
+  "tags": ["Unity", "C#", "Profiler", "GC", "IL2CPP", "Android", "FrameDebugger", "디버깅"],
+  "messages": [
+    {
+      "role": "interviewer",
+      "content": "## Q1. 프레임 드랍 원인 추적 순서\n\n게임 플레이 중 특정 시점에서 프레임 드랍이 심하게 발생한다면, 원인을 어떤 순서로 추적하시겠습니까? 사용할 도구와 각 단계에서 확인하는 항목을 구체적으로 말씀해 주세요."
+    },
+    {
+      "role": "interviewee",
+      "content": "(이 카테고리는 경험 부족으로 직접 답변하지 않았습니다.)"
+    },
+    {
+      "role": "interviewer",
+      "content": "**모범 답안**: 프레임 드랍의 원인 추적은 **병목 지점을 좁혀나가는 Top-Down 방식**으로 접근합니다.\n\n**1단계 — CPU 병목인지 GPU 병목인지 판별합니다.** Unity Profiler를 열고 CPU Usage 모듈과 GPU 모듈을 동시에 확인합니다. CPU 프레임 타임이 목표 프레임(60fps 기준 16.6ms)을 초과하면 CPU 병목, GPU 프레임 타임이 초과하면 GPU 병목입니다. 뱀서류 게임에서 몬스터 500마리가 동시에 있는 상황이라면 대부분 CPU 병목일 가능성이 높습니다.\n\n**2단계 — CPU 병목일 경우, 어떤 시스템이 원인인지 확인합니다.** Profiler의 CPU Usage에서 프레임별 호출 계층을 펼쳐보면 PlayerLoop 아래에 Update, FixedUpdate, Rendering, Physics 등이 보입니다. 어느 항목이 가장 많은 시간을 차지하는지 확인합니다. 스크립트 로직이 문제라면 Scripts 항목이, 물리가 문제라면 Physics.Simulate가, 렌더링이 문제라면 Camera.Render가 큰 비중을 차지합니다.\n\n**3단계 — GC Spike 여부를 확인합니다.** Profiler에서 GC.Alloc 열을 확인해서 매 프레임 힙 할당이 발생하는 함수를 찾습니다. 특정 시점에서만 프레임 드랍이 발생한다면 GC.Collect가 호출되는 타이밍과 일치하는지 확인합니다.\n\n**4단계 — GPU 병목일 경우, Frame Debugger를 사용합니다.** Frame Debugger로 한 프레임의 Draw Call 목록을 확인하고, 어디서 Draw Call이 폭증하는지, 배칭이 제대로 걸리는지, Overdraw가 심한 영역이 있는지 확인합니다.\n\n**5단계 — Deep Profiling 또는 Timeline 모드로 함수 단위 분석합니다.** 일반 Profiler로 범위를 좁혔으면, Deep Profiling을 켜서 모든 함수 호출의 실행 시간을 확인하거나, Timeline 모드에서 메인 스레드와 렌더 스레드의 병렬 실행 상황을 봅니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q2. 에디터에서 재현되지 않는 안드로이드 빌드 버그 디버깅\n\n빌드된 안드로이드 기기에서는 발생하지만 에디터에서는 재현되지 않는 버그를 어떻게 디버깅하겠습니까?"
+    },
+    {
+      "role": "interviewee",
+      "content": "(이 카테고리는 경험 부족으로 직접 답변하지 않았습니다.)"
+    },
+    {
+      "role": "interviewer",
+      "content": "**모범 답안**: 에디터와 실제 빌드는 실행 환경이 다르기 때문에 빌드에서만 발생하는 버그는 흔합니다. 추적 순서는 다음과 같습니다.\n\n**1단계 — 로그를 수집합니다.** Android 기기를 USB로 연결하고 `adb logcat -s Unity`로 런타임 로그를 실시간으로 확인합니다. 에디터에서는 숨겨져 있던 NullReferenceException이나 에셋 로드 실패가 빌드에서만 표면화되는 경우가 많습니다.\n\n**2단계 — Development Build + Autoconnect Profiler로 빌드합니다.** Build Settings에서 Development Build와 Autoconnect Profiler를 켜면 기기에서 실행하면서 PC의 Unity Profiler로 실시간 프로파일링이 가능합니다.\n\n**3단계 — 에디터와 빌드의 차이점을 의심합니다.** 대표적인 차이점은 다음과 같습니다.\n- **코드 스트리핑(IL2CPP)**: IL2CPP 빌드 시 사용하지 않는다고 판단된 코드가 제거되어 리플렉션 기반 로직이 깨질 수 있다. `link.xml`로 보존할 타입을 지정해야 한다.\n- **에셋 경로 대소문자**: 에디터(Windows)는 대소문자를 구분하지 않지만 Android(Linux)는 구분한다. `Resources.Load(\"Weapon\")`이 에디터에서는 되지만 빌드에서 `weapon.prefab`을 못 찾을 수 있다.\n- **부동소수점 정밀도**: 모바일 GPU는 half precision을 사용하므로 셰이더에서 정밀도 관련 시각적 차이가 발생할 수 있다.\n- **초기화 순서**: 에디터는 도메인 리로드가 있어서 스크립트 실행 순서가 빌드와 미묘하게 다를 수 있다.\n\n**4단계 — 범위를 좁힙니다.** 문제가 되는 씬이나 기능을 격리해서 최소 재현 프로젝트를 만들고, 의심 코드를 하나씩 비활성화하면서 원인을 특정합니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q3. GC Spike로 인한 프레임 히치 분석 및 해결\n\nGC Spike가 프레임 히치를 유발하고 있다면, Unity Profiler에서 어떤 항목을 확인하고 어떤 전략으로 해결하겠습니까?"
+    },
+    {
+      "role": "interviewee",
+      "content": "(이 카테고리는 경험 부족으로 직접 답변하지 않았습니다.)"
+    },
+    {
+      "role": "interviewer",
+      "content": "**모범 답안**:\n\n**확인 방법:** Unity Profiler의 CPU Usage 모듈에서 GC.Collect 호출이 발생하는 프레임을 찾습니다. 해당 프레임에서 수십 ms 이상의 스파이크가 보이면 GC가 원인입니다. 그다음 Profiler의 GC.Alloc 열을 활성화하고, 매 프레임 힙 할당이 발생하는 함수를 추적합니다. Hierarchy 뷰에서 GC Alloc 기준으로 정렬하면 할당량이 큰 함수부터 볼 수 있습니다.\n\n**흔한 원인과 해결 전략:**\n\n- **매 프레임 호출되는 함수에서의 힙 할당**: Update()에서 `new List<T>()`를 생성하거나, `GetComponent<T>()`를 매 프레임 호출하거나, LINQ 쿼리를 사용하거나, 문자열 연결(`+` 연산자)을 반복하면 매 프레임 GC 대상 객체가 쌓인다. 해결책은 컬렉션을 미리 할당해서 재사용하고, GetComponent 결과를 Awake에서 캐싱하고, LINQ 대신 for 루프를 사용하고, StringBuilder를 활용하는 것이다.\n- **Boxing**: 값 타입이 object로 변환될 때 힙 할당이 발생한다. `string.Format()`이나 문자열 보간에 값 타입을 직접 전달하는 코드가 매 프레임 호출되면 할당이 누적된다.\n- **코루틴의 yield return new**: `yield return new WaitForSeconds(1f)`를 매번 호출하면 WaitForSeconds 객체가 매번 힙에 할당된다. 이를 필드에 캐싱해서 재사용하면 할당을 제거할 수 있다.\n- **Instantiate/Destroy 반복**: Object Pooling으로 해결한다.\n\n**전반적 전략으로는 Incremental GC를 활성화합니다.** Unity의 Incremental GC는 가비지 수거를 여러 프레임에 분산시켜 한 프레임에 큰 스파이크가 발생하는 것을 완화합니다. Player Settings에서 활성화할 수 있습니다. 근본적 해결은 할당 자체를 줄이는 것이지만, Incremental GC는 즉각적인 체감 개선을 줍니다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q4. 몬스터 500마리 상황에서 물리 충돌이 씹히는 현상\n\n몬스터 500마리가 동시에 존재하는 상황에서 갑자기 물리 충돌이 씹히는 현상이 발생했습니다. 어떤 원인을 의심하고 어떻게 해결하겠습니까?"
+    },
+    {
+      "role": "interviewee",
+      "content": "(이 카테고리는 경험 부족으로 직접 답변하지 않았습니다.)"
+    },
+    {
+      "role": "interviewer",
+      "content": "**모범 답안**: 몬스터 500마리가 동시에 존재하는 상황에서 충돌이 씹히는 현상은 여러 원인이 복합적으로 작용할 수 있습니다. 의심 순서는 다음과 같습니다.\n\n- **첫째, 물리 시뮬레이션 과부하를 의심합니다.** Physics 설정에서 `Max Contacts Per Simulation`이나 `Max Contact Pairs`의 한도를 초과하면 Unity가 일부 충돌을 무시한다. Profiler에서 Physics.Simulate의 시간이 비정상적으로 높거나, 경고 로그가 출력되는지 확인한다. 몬스터 500마리가 각각 Rigidbody와 Collider를 가지고 있으면 충돌 쌍의 수가 기하급수적으로 늘어난다(최악의 경우 n(n-1)/2 = 약 125,000쌍). 이를 줄이기 위해 **Layer Collision Matrix**에서 불필요한 레이어 간 충돌을 비활성화해야 한다. 예를 들어 몬스터끼리의 충돌이 게임플레이에 불필요하다면 Monster-Monster 레이어 충돌을 꺼버린다.\n- **둘째, 터널링을 의심합니다.** 빠르게 이동하는 오브젝트가 있다면 Collision Detection 모드를 Continuous로 변경하거나 Raycast 기반 충돌로 전환한다.\n- **셋째, FixedUpdate 주기와 프레임 레이트의 괴리를 의심합니다.** 프레임 레이트가 심하게 떨어지면 한 렌더 프레임 안에 FixedUpdate가 여러 번 호출되는데, 그래도 처리가 밀리면 물리 시뮬레이션이 실제 시간과 동기화되지 못해 충돌이 부정확해질 수 있다. `Physics.autoSimulation`을 끄고 수동으로 제어하거나, `Time.maximumDeltaTime`을 조정해서 한 프레임에 물리 스텝이 과도하게 누적되지 않도록 한다.\n- **넷째, Collider 설정 오류를 의심합니다.** isTrigger 설정이 잘못되어 있거나, Rigidbody가 없는 오브젝트 간 충돌을 기대하고 있거나, Collider 크기가 메쉬와 맞지 않는 등의 설정 실수를 점검한다.\n- **다섯째, 근본적으로 설계를 재검토합니다.** 뱀서류 게임에서 몬스터 500마리에 모두 물리 기반 충돌을 사용하는 것 자체가 과도할 수 있다. 몬스터끼리의 밀어내기는 간단한 거리 기반 분리 로직으로 대체하고, 투사체와 몬스터의 충돌만 물리 시스템이나 OverlapCircle 같은 쿼리로 처리하는 방식으로 물리 연산 자체를 줄이는 것이 가장 효과적이다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## 카테고리 4 총평\n\n- **아쉬운 점**: 디버깅 영역은 경험 부족으로 모범 답안 중심으로 진행되었다.\n- **보완점**: 면접에서 이 카테고리는 \"실제로 해본 적은 많지 않지만 접근 방식은 알고 있다\"는 인상만 줘도 신입 기준으로는 충분하다.\n- **핵심 흐름**: Unity Profiler → 병목 판별(CPU/GPU) → 범위 좁히기라는 Top-Down 사고 흐름을 보여주는 것이 중요하다.\n- **강점**: 안드로이드 앱 개발 경험이 있으므로, `adb logcat` 활용이나 빌드 환경 차이에 대한 이해는 강점으로 어필할 수 있다."
+    }
+  ]
+}

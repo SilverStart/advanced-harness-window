@@ -1,0 +1,10 @@
+{
+  "id": "unity-debugging-2026-04",
+  "title": "디버깅 및 트러블슈팅 면접",
+  "aiModel": "claude",
+  "topic": "디버깅 트러블슈팅",
+  "difficulty": "mid",
+  "date": "2026-04-06",
+  "tags": ["Unity", "C#", "Profiler", "GC", "IL2CPP", "Android", "FrameDebugger", "디버깅"],
+  "messageCount": 13
+}

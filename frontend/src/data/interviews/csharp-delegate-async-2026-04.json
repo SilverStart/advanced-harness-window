@@ -1,0 +1,64 @@
+{
+  "id": "csharp-delegate-async-2026-04",
+  "title": "C# 심화 및 자료구조 면접 (2)",
+  "date": "2026-04-07",
+  "aiModel": "claude",
+  "topic": "C# 심화",
+  "difficulty": "mid",
+  "messageCount": 13,
+  "tags": ["Unity", "C#", "delegate", "event", "Action", "Func", "string", "StringBuilder", "List<T>", "async/await", "UniTask", "GC"],
+  "messages": [
+    {
+      "role": "interviewer",
+      "content": "## Q1. delegate, event, Action/Func의 차이와 메모리 관점에서의 주의점\n\n게임 개발에서 `delegate`는 굉장히 자주 쓰이는 개념입니다. 신입분들이 `delegate`, `event`, 그리고 `Action/Func` 이 세 가지를 혼동하는 경우가 많은데요. 먼저 `delegate`가 내부적으로 어떤 구조인지 설명해 주시고, 거기에 `event` 키워드를 붙이면 어떤 제약이 추가되는지, 그리고 `Action`과 `Func`는 delegate와 어떤 관계인지 정리해 주세요. 추가로, 게임에서 delegate를 부주의하게 사용했을 때 메모리 관점에서 어떤 문제가 생길 수 있는지도 말씀해 주시면 좋겠습니다."
+    },
+    {
+      "role": "interviewee",
+      "content": "delegate의 내부 구조는 확인해본 적이 없어서 잘 모르겠다. delegate를 사용하여 다른 객체에게 자신의 객체의 상태 변경을 전파시킬 수 있다는 정도로 알고 있고, event 키워드가 붙을 경우 delegate가 선언되어있는 객체에서만 값을 변경시킬 수 있고 외부 객체에선 전파 받을 수 있는 event 함수를 등록하는 것만 가능해서 멋대로 값이 수정되지 않도록 막을 수 있다. Action/Func은 delegate는 event 함수를 여러 개 추가하여 한 번에 여러 객체들이 이벤트를 전파받을 수 있으나 Action/Func은 이벤트 등록 시 이전 이벤트가 덮어씌워지므로 한 번에 하나의 이벤트만 등록할 수 있다. delegate를 사용할 때 등록한 이벤트를 필요 없어진 시점에 정리를 해주지 않을 경우 GC에게 수거되지 않아서 메모리 릭이 발생할 수 있다. OnEnable()에서 등록 시 OnDisable()에서 해제, Awake()/Start()에서 등록 시 OnDestroy()에서 해제 등 짝을 이루는 라이프 사이클 함수에서 해제해주어야 메모리 릭을 막을 수 있다."
+    },
+    {
+      "role": "interviewer",
+      "content": "**잘한 점**: `event` 키워드의 핵심 역할(외부에서 직접 호출/대입 불가, 구독만 가능)을 정확히 이해하고 있다. delegate 미해제 → GC 미수거 → 메모리 릭 흐름과, `OnEnable/OnDisable`, `Awake·Start/OnDestroy` 짝을 맞추는 실무 패턴까지 언급한 것은 훌륭하다.\n\n**아쉬운 점**:\n- **가장 큰 오류: `Action/Func`이 하나만 등록 가능하다는 설명은 틀렸다.** `Action`과 `Func`은 C#이 미리 정의해 둔 제네릭 delegate 타입일 뿐이다. `+=`로 여러 개 체이닝이 가능하며, 커스텀 delegate를 직접 선언하는 수고를 덜어주는 편의 타입이지 동작 방식이 다른 게 아니다.\n- delegate의 내부 구조를 모른다고 했지만, 최소한 \"delegate는 컴파일 시 `System.MulticastDelegate`를 상속하는 클래스로 변환된다\"는 한 줄은 알아두어야 한다. 이것이 delegate가 참조 타입(힙 할당)이라는 근거이고, 메모리 릭 설명의 기반이 된다.\n- \"값을 변경시킨다\", \"이벤트를 전파한다\"는 표현이 모호하다. delegate는 **메서드 참조를 저장하고 호출하는 객체**라고 명확하게 정의하는 연습이 필요하다.\n\n**모범 답안**: **delegate의 내부 구조:** delegate를 선언하면 C# 컴파일러가 `System.MulticastDelegate`를 상속하는 sealed 클래스를 자동 생성한다. 이 클래스는 내부에 호출 대상 메서드 포인터와 대상 객체 참조(target), 그리고 체이닝을 위한 invocation list를 가지고 있다. 참조 타입이므로 힙에 할당된다. **event 키워드의 역할:** delegate 필드에 `event`를 붙이면, 외부 클래스에서 `=` 대입과 직접 `Invoke()`가 불가능해지고, 오직 `+=`/`-=`만 가능하다. 이를 통해 구독자가 실수로 다른 구독자를 날려버리거나 외부에서 이벤트를 강제 발동하는 것을 방지하는 캡슐화 역할을 한다. **Action/Func과의 관계:** `Action`은 반환값이 없는(`void`) delegate, `Func`은 반환값이 있는 delegate를 제네릭으로 미리 정의해 둔 것이다. `delegate void MyCallback(int x)` 같은 커스텀 선언 대신 `Action<int>`로 쓸 수 있는 편의 타입이지, 기능적 차이는 없다. 당연히 `+=`로 멀티캐스트 체이닝이 된다. **메모리 관점 위험:** delegate는 target 객체에 대한 강참조를 유지한다. 구독 해제를 빠뜨리면 해당 객체가 논리적으로는 파괴되었어도 GC가 수거하지 못한다. 특히 Unity에서는 `Destroy()`로 오브젝트를 파괴해도 C# 측 참조가 남아 있으면 관리 힙의 래퍼 객체가 살아 있게 되어 메모리 릭으로 이어진다. 또한 익명 함수(람다)를 delegate에 등록하면 `-=`로 해제가 안 되는 함정도 실무에서 자주 발생한다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q2. string vs StringBuilder — 문자열 연산이 GC에 미치는 영향과 게임에서의 실전 사례\n\n게임 중 데미지 텍스트를 매 프레임 화면에 띄운다고 생각해 보세요. `\"Player dealt \" + damage + \" damage!\"` 같은 문자열 조합이 계속 일어나는 상황입니다. 이때 `string`과 `StringBuilder`의 내부 동작 차이를 설명하고, 이런 반복 문자열 연산이 GC 관점에서 왜 위험한지, 실무에서 어떻게 대응하는지 말씀해 주세요."
+    },
+    {
+      "role": "interviewee",
+      "content": "string을 사용할 경우 + 연산자를 사용할 때마다 두 string을 합친 새로운 string 객체가 계속 생성된다. 그래서 최종적으로 완성된 string 외에 중간에 사용된 쓰레기 string들이 계속 생성되므로 이게 힙 메모리에 쌓여서 Update() 같은 매우 잦은 빈도로 호출되는 메서드에서 사용되면 GC에 부담을 줄 수 있다. 그에 비해 StringBuilder는 전달받은 string들을 전부 모아두었다가 Build() 메서드를 호출할 때 딱 한 번 최종 결과 string만을 생성하기 때문에 GC의 부담을 덜어줄 수 있다."
+    },
+    {
+      "role": "interviewer",
+      "content": "**잘한 점**: `string`이 불변(immutable)이라 `+` 연산마다 새 객체가 힙에 생성된다는 핵심을 정확히 설명했다. 중간 쓰레기 문자열 → 힙 누적 → GC 부담이라는 흐름이 깔끔하다.\n\n**아쉬운 점**:\n- **`Build()` 메서드는 존재하지 않는다.** 정확한 메서드명은 `ToString()`이다. 사소해 보이지만 면접에서 API 이름을 틀리면 \"실제로 써본 적 없구나\"라는 인상을 줄 수 있다.\n- `StringBuilder`의 내부 동작을 좀 더 정확히 말하면, 내부에 **char 배열 버퍼**를 가지고 있어서 `Append()` 시 버퍼에 이어 쓰고, 용량이 부족할 때만 버퍼를 확장한다. \"모아두었다가 한 번에 만든다\"는 표현보다는 \"내부 버퍼에 직접 쓰기 때문에 중간 문자열 할당이 없다\"가 더 정확하다.\n- **실무 대응책이 빠졌다.** StringBuilder 사용 외에 Unity 실무에서 쓰는 구체적 전략(TMP의 `SetText`, 텍스트 오브젝트 풀링 등)이 없었다.\n\n**모범 답안**: **string의 내부 동작:** C#의 `string`은 불변(immutable) 참조 타입이다. `\"Player dealt \" + damage + \" damage!\"`를 실행하면 `+` 연산마다 새로운 string 객체가 힙에 할당된다. 이 예시에서는 중간 문자열 하나와 최종 문자열, 최소 2개의 새 객체가 생기고 중간 것은 즉시 쓰레기가 된다. 이게 매 프레임 반복되면 Gen0 GC가 빈번하게 발생하여 프레임 스파이크로 이어진다. **StringBuilder의 내부 동작:** `StringBuilder`는 내부에 char[] 버퍼를 유지한다. `Append()` 호출 시 버퍼에 직접 이어 쓰고, 용량 초과 시에만 더 큰 버퍼를 재할당한다. 최종적으로 `ToString()`을 호출할 때 한 번만 string 객체를 생성하므로 중간 할당이 없다. 초기 capacity를 적절히 잡아두면 버퍼 재할당도 방지할 수 있다. **실무 대응 전략:** 첫째, `StringBuilder`를 멤버 변수로 캐싱해두고 매 프레임 `Clear()` 후 재사용한다. 둘째, TextMeshPro의 `SetText(\"{0} damage!\", damage)` 형태의 포맷 기반 API는 내부적으로 문자열 할당 없이 숫자를 직접 버퍼에 쓰기 때문에 zero-allocation에 가깝다. 셋째, 데미지 텍스트처럼 빈번한 경우 텍스트 오브젝트 자체를 풀링하고, 표시할 숫자 범위가 한정적이면 미리 문자열을 캐싱해두는 방법도 있다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q3. List\\<T\\> 내부 구조와 capacity 관리, 삽입/삭제 시 성능 특성\n\n사이버펑크 뱀서류 게임이라면 한 화면에 수백 마리 몬스터가 깔릴 텐데요. 이 몬스터 데이터를 관리할 때 `List<T>`를 쓸지, 다른 컬렉션을 쓸지 고민이 될 겁니다. `List<T>`의 내부 구조가 어떻게 되어 있는지 설명해 주시고, 특히 Add 시 capacity 확장이 어떻게 일어나는지, 그리고 중간 삽입·삭제 시 성능 특성이 어떤지 말씀해 주세요. 또한 500마리 몬스터 중 죽은 몬스터를 List에서 빈번하게 제거해야 하는 상황이라면, 어떤 문제가 생기고 어떻게 대응하시겠습니까?"
+    },
+    {
+      "role": "interviewee",
+      "content": "List의 내부 구조는 배열로 되어있다. Add() 메서드를 호출했을 때 영역이 부족하다면 현재 용량의 두 배씩 배열의 길이를 늘리는 방식으로 동작하며, 배열이라서 중간에 데이터를 삽입 또는 삭제 시 해당 인덱스보다 뒤에 있는 데이터들을 한 칸씩 앞으로 당기거나 뒤로 밀어야 하기 때문에 LinkedList에 비해 중간 삽입/삭제 성능이 떨어진다. 죽은 몬스터를 빈번하게 List에서 제거해야 한다면 중간 삽입/삭제 성능이 떨어지는 List를 사용하지 않고 Queue로 구현되어있는 Object Pooling 방식을 사용할 것이다. Unity 엔진에 이미 구현체도 존재하여 초기화, 릴리즈 등 필요한 요소도 이미 다 구현되어 있기 때문이다."
+    },
+    {
+      "role": "interviewer",
+      "content": "**잘한 점**: `List<T>`의 내부 구조가 배열이라는 점, 용량 부족 시 2배 확장, 중간 삽입/삭제 시 요소 이동이 발생한다는 설명 모두 정확하다. Unity 내장 Object Pooling(`ObjectPool<T>`)을 언급한 것도 좋다.\n\n**아쉬운 점**:\n- **질문의 핵심을 비껴갔다.** 질문은 \"활성 몬스터를 관리하는 컬렉션에서 빈번한 제거 시 어떤 문제가 생기고 어떻게 대응하나\"였는데, Object Pooling으로 답변했다. 풀링은 오브젝트 생성/파괴 비용을 줄이는 패턴이지, 컬렉션에서의 제거 성능 문제에 대한 답이 아니다.\n- **LinkedList를 대안으로 암시했는데, 실무에서는 거의 쓰이지 않는다.** LinkedList는 중간 삭제가 O(1)이지만, 노드마다 힙 할당이 발생하고 캐시 지역성(cache locality)이 나빠서 500마리 규모에서는 오히려 느리다.\n- capacity 확장 시 기존 배열이 통째로 버려지고 새 배열이 힙에 할당된다는 GC 관점 언급이 빠졌다.\n\n**모범 답안**: **내부 구조:** `List<T>`는 내부적으로 `T[]` 배열을 사용하는 동적 배열이다. 인덱스 접근은 O(1), 끝에 추가(Add)는 평균 O(1)이다. **capacity 확장:** 배열이 가득 찬 상태에서 `Add`를 호출하면, 현재 capacity의 2배 크기 새 배열을 힙에 할당하고 기존 요소를 복사한 뒤 기존 배열은 GC 대상이 된다. 500마리 몬스터를 한 마리씩 Add하면 확장이 여러 번 발생하므로, 초기에 `new List<Monster>(512)` 처럼 capacity를 미리 잡아주는 것이 기본 최적화이다. **중간 삭제 문제:** 인덱스 i의 요소를 `RemoveAt(i)`하면 i+1부터 끝까지 한 칸씩 앞으로 복사하므로 O(n)이다. 500마리 중 매 프레임 수십 마리가 죽으면 이 복사 비용이 심각해진다. **실무 대응 — Swap Back 패턴:** 순서가 중요하지 않은 경우(몬스터 리스트는 대부분 순서 무관), 삭제할 요소와 마지막 요소를 swap한 뒤 `RemoveAt(Count-1)`을 하면 O(1)에 제거할 수 있다. 배열 끝의 제거는 요소 이동이 없기 때문이다. 이 패턴은 Unity ECS 내부에서도 사용되는 검증된 방식이다. 또한 `HashSet<T>`로 관리하면 제거 자체는 O(1)이지만, 매 프레임 순회가 필요한 경우 enumerator 할당이나 캐시 효율 면에서 배열 기반 List + Swap Back이 더 유리한 경우가 많다.\n\n```csharp\nvoid RemoveBySwapBack<T>(List<T> list, int index)\n{\n    list[index] = list[list.Count - 1];\n    list.RemoveAt(list.Count - 1);\n}\n```"
+    },
+    {
+      "role": "interviewer",
+      "content": "## Q4. async/await와 Task가 Unity에서 코루틴과 어떻게 다른지, UniTask 같은 대안이 필요한 이유\n\n안드로이드 개발 경험이 있으시니까 비동기 처리에 익숙하실 거라 생각합니다. Kotlin에서는 코루틴을 많이 쓰셨을 텐데요. C#에도 `async/await`와 `Task` 기반 비동기 패턴이 있고, Unity에는 코루틴(`StartCoroutine` + `IEnumerator`)이 있습니다. 이 둘의 동작 방식과 스레드 모델이 어떻게 다른지 설명해 주시고, Unity에서 `async/await`를 그냥 쓰면 어떤 문제가 발생할 수 있는지, 그래서 실무에서는 어떤 대안을 사용하는지 말씀해 주세요."
+    },
+    {
+      "role": "interviewee",
+      "content": "C# 코루틴의 가장 큰 특징은 메인 스레드에서만 동작한다는 것이다. 한 사람이 여러 작업을 짧은 시간 동안 번갈아가며 작업을 하는 형태라고 볼 수 있어서 코루틴에서 무거운 연산이나 네트워크 작업을 진행하게 될 경우 게임이 멈출 수가 있어서 주의해야 한다. 타이머나 시간이 걸리는 UI 애니메이션 또는 페이드 애니메이션 등 간단한 부분을 구현할 때만 사용했어서 좀 더 심도 있는 답변을 드리는 건 어려울 것 같다."
+    },
+    {
+      "role": "interviewer",
+      "content": "**잘한 점**: Unity 코루틴이 메인 스레드에서만 동작한다는 핵심을 정확히 짚었다. \"한 사람이 여러 작업을 번갈아가며\"라는 비유도 협력적 멀티태스킹(cooperative multitasking) 개념을 잘 표현했다. 코루틴의 적절한 사용처(타이머, 페이드 등)를 본인 경험 기반으로 말한 것도 실무 감각이 있다는 인상을 준다.\n\n**아쉬운 점**:\n- `async/await`와 `Task`에 대한 설명이 아예 빠졌다. 질문이 \"둘의 차이\"를 물었기 때문에 코루틴만 설명하면 절반만 답한 셈이다.\n- 안드로이드 Kotlin 코루틴 경험이 있는데, Kotlin의 `Dispatchers.Main` / `Dispatchers.IO` 개념과 연결해서 설명했으면 차별화 포인트가 됐을 것이다.\n\n**모범 답안**: **Unity 코루틴의 동작 방식:** Unity 코루틴은 `IEnumerator`를 반환하는 메서드를 `StartCoroutine()`으로 등록하면, Unity 엔진이 매 프레임 `MoveNext()`를 호출하며 `yield return` 지점까지 실행하고 멈추는 구조이다. 완전히 메인 스레드 위에서 동작하고, 별도 스레드를 생성하지 않는다. 그래서 무거운 연산을 넣으면 그 프레임이 통째로 멈춘다. 또한 `GameObject`가 비활성화되거나 파괴되면 코루틴도 함께 중단되는 생명주기 종속성이 있다. **C# async/await의 동작 방식:** `async/await`는 C# 컴파일러가 상태 머신을 자동 생성하고, `await` 지점에서 실행을 중단했다가 `Task`가 완료되면 이어서 실행한다. 핵심 차이는 `Task.Run()` 등을 통해 실제로 스레드 풀에서 작업을 실행할 수 있다는 것이다. 즉, 진짜 병렬 처리가 가능하다. **Unity에서 async/await를 그냥 쓰면 생기는 문제:** 첫째, `await` 이후 코드가 스레드 풀 스레드에서 실행될 수 있는데, Unity API는 메인 스레드에서만 호출 가능하므로 `transform.position = ...` 같은 코드가 크래시를 일으킨다. 둘째, `Task`는 GameObject 생명주기를 모르기 때문에 오브젝트가 파괴된 후에도 콜백이 실행되어 `MissingReferenceException`이 발생한다. 셋째, `async void` 메서드에서 예외가 발생하면 잡히지 않고 앱이 크래시한다. **실무 대안 — UniTask:** UniTask는 Unity에 최적화된 async/await 라이브러리이다. struct 기반이라 Task처럼 힙 할당이 발생하지 않고, `PlayerLoopTiming`을 지정해 어떤 프레임 타이밍에 실행을 재개할지 제어할 수 있다. `cancellationToken`으로 GameObject 파괴 시 자동 취소도 가능하다. Kotlin 코루틴에서 `Dispatchers.Main`으로 UI 스레드를 지정하는 것과 유사하게, UniTask는 `await UniTask.SwitchToMainThread()`로 스레드 전환을 명시적으로 할 수 있다."
+    },
+    {
+      "role": "interviewer",
+      "content": "## 총평\n\n**강점**:\n- 핵심 개념의 큰 그림을 잘 잡고 있다. 특히 GC와 메모리 문제를 항상 연결하려는 습관이 좋다.\n- `event`의 캡슐화 역할, 문자열 불변성, `List<T>`의 배열 기반 구조 등 기초가 탄탄하다.\n- Unity 내장 기능(ObjectPool)을 먼저 언급하는 점이 개선되었다.\n\n**보완점**:\n- **API 이름의 정확성**을 높여야 한다. `Build()` → `ToString()` 같은 실수는 \"써본 적 없다\"는 인상을 준다. 핵심 API는 직접 코드를 쳐보며 익혀야 한다.\n- **질문의 범위를 끝까지 커버하는 연습**이 필요하다. \"A와 B의 차이를 설명하라\"는 질문에 A만 설명하면 절반 점수이다. 모르더라도 B에 대해 아는 만큼이라도 말하고, 모르는 부분을 명시하는 게 면접에서 훨씬 좋은 전략이다.\n- **\"컬렉션 선택\"과 \"패턴 선택\"을 구분하는 사고**가 필요하다. Object Pooling은 생성/파괴 패턴이고, Swap Back은 컬렉션 운용 전략이다. 면접관이 무엇을 묻고 있는지 정확히 파악하는 연습이 필요하다.\n- 안드로이드 경험이 강점인데 **C# 쪽과 연결하는 브릿지 답변**을 준비하면 차별화된다. Kotlin 코루틴 ↔ UniTask, Android Profiler ↔ Unity Profiler 등."
+    }
+  ]
+}

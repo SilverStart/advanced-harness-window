@@ -1,0 +1,10 @@
+{
+  "id": "csharp-abstract-interface-2026-04",
+  "title": "C# 심화 및 자료구조 면접 (2회차)",
+  "aiModel": "claude",
+  "topic": "C# 심화",
+  "difficulty": "mid",
+  "date": "2026-04-12",
+  "tags": ["Unity", "C#", "abstract class", "interface", "OOP", "const", "readonly", "HashSet", "Generic", "자료구조"],
+  "messageCount": 9
+}

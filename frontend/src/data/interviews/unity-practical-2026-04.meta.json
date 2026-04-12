@@ -1,0 +1,10 @@
+{
+  "id": "unity-practical-2026-04",
+  "title": "유니티 시스템 및 실무 활용 면접 II",
+  "aiModel": "claude",
+  "topic": "실무 활용",
+  "difficulty": "mid",
+  "date": "2026-04-09",
+  "tags": ["Unity", "C#", "Addressables", "AssetBundle", "Coroutine", "InvokeRepeating", "PhysicsLayer", "CollisionMatrix", "SOLID"],
+  "messageCount": 12
+}

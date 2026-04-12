@@ -1,0 +1,10 @@
+{
+  "id": "csharp-delegate-async-2026-04",
+  "title": "C# 심화 및 자료구조 면접 (2)",
+  "aiModel": "claude",
+  "topic": "C# 심화",
+  "difficulty": "mid",
+  "date": "2026-04-07",
+  "tags": ["Unity", "C#", "delegate", "event", "Action", "Func", "string", "StringBuilder", "List<T>", "async/await", "UniTask", "GC"],
+  "messageCount": 13
+}

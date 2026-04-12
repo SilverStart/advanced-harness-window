@@ -1,0 +1,10 @@
+{
+  "id": "unity-rendering-ui-2026-04",
+  "title": "유니티 렌더링 및 UI 최적화 면접",
+  "aiModel": "claude",
+  "topic": "렌더링 UI 최적화",
+  "difficulty": "mid",
+  "date": "2026-04-08",
+  "tags": ["Unity", "C#", "LOD", "LightBaking", "TextureAtlas", "FrustumCulling", "OcclusionCulling", "렌더링최적화"],
+  "messageCount": 13
+}

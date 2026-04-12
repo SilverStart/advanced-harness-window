@@ -31,7 +31,7 @@ export function GET(req: NextRequest) {
         }}
       >
         <div style={{ fontSize: 22, color: '#aaa', marginBottom: 20 }}>
-          {modelLabel} 모의면접 포트폴리오
+          {`${modelLabel} 모의면접 포트폴리오`}
         </div>
         <div
           style={{
